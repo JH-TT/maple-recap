@@ -16,6 +16,7 @@ public record Recap(
         Instant generatedAt,
         CharacterRecap main,
         UnionRecap union,
+        RankingRecap ranking,
         List<CharacterRecap> champions
 ) {
 
@@ -72,6 +73,15 @@ public record Recap(
             String endGrade,
             Integer startArtifactLevel,
             int endArtifactLevel
+    ) {
+    }
+
+    /** 장면 10: 연초와 연말 순위. 랭킹 밖이면 null. 순위 숫자가 작아질수록 오른 것이다. */
+    public record RankingRecap(
+            Integer startOverallRank,
+            Integer endOverallRank,
+            Integer startUnionRank,
+            Integer endUnionRank
     ) {
     }
 }

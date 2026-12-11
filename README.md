@@ -11,6 +11,12 @@ export NEXON_API_KEY=발급받은_키   # 키는 코드나 커밋에 넣지 않�
 curl "http://localhost:8080/api/recaps/닉네임?year=2026"
 ```
 
+본인 강화 기록(스타포스, 잠재능력 재설정)은 이용자 본인의 키로만 조회됩니다. 키는 헤더로 받고 저장하지 않습니다.
+
+```bash
+curl -X POST "http://localhost:8080/api/history?year=2026" -H "X-Nexon-Api-Key: 본인_키"
+```
+
 - `refresh=true`를 붙이면 캐시를 무시하고 다시 모읍니다.
 - 개발 단계 키는 하루 1,000회 제한입니다. 리캡 한 번에 캐릭터당 약 80회(본캐 + 부캐 5개면 약 500회)를 씁니다.
 - 결과는 H2 파일 DB(`./data`)에 저장됩니다. 지난해 리캡은 30일, 올해 리캡은 12시간 동안 캐시를 씁니다.
@@ -21,7 +27,8 @@ curl "http://localhost:8080/api/recaps/닉네임?year=2026"
 | --- | --- |
 | `source` | 넥슨 API 호출 (`MapleDataSource` 인터페이스와 `NexonMapleDataSource` 구현, 초당 호출 제한) |
 | `recap` | 스냅샷 날짜 선택(`RecapDates`), 수집(`RecapCollector`), 지표 계산(`RecapAggregator`), 캐시(`RecapService`) |
-| `web` | `GET /api/recaps/{nickname}?year=` 과 오류 응답 |
+| `history` | 본인 키로 1년 강화 기록을 하루씩 모아 합산 (`HistoryService`, `HistoryAggregator`) |
+| `web` | `GET /api/recaps/{nickname}?year=`, `POST /api/history?year=` 과 오류 응답 |
 
 ## 응답에 담기는 리캡 장면
 
@@ -36,8 +43,12 @@ curl "http://localhost:8080/api/recaps/닉네임?year=2026"
 | `union` | 7. 유니온 |
 | `champions` | 8. 유니온 챔피언 |
 | `main.dojangBestFloor`, `dojangBestFloorMonth` | 9. 무릉도장 |
+| `ranking` | 10. 종합, 유니온 순위 변화 |
+| `POST /api/history` 의 `starforce` | 11. 스타포스 (시도, 성공, 실패, 파괴, 최고 단계) |
+| `POST /api/history` 의 `potential` | 12. 큐브와 잠재 (재설정 수, 등급 상승, 레전드리 달성 장비) |
+| `POST /api/history` 의 `busiestDay` | 13. 가장 많이 강화한 날 |
 
-랭킹(장면 10)과 스타포스, 큐브 기록(장면 11~13)은 다음 단계에서 추가합니다.
+강화 기록은 1년을 하루씩 조회해서 개발 단계 키로 730회 이상, 1~3분이 걸립니다.
 
 ## 테스트
 

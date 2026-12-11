@@ -2,10 +2,12 @@ package com.maplerecap.recap;
 
 import com.maplerecap.domain.ChampionInfo;
 import com.maplerecap.domain.CharacterSnapshot;
+import com.maplerecap.domain.RankingSnapshot;
 import com.maplerecap.domain.UnionSnapshot;
 import com.maplerecap.recap.Recap.BestMonth;
 import com.maplerecap.recap.Recap.CharacterRecap;
 import com.maplerecap.recap.Recap.MonthPoint;
+import com.maplerecap.recap.Recap.RankingRecap;
 import com.maplerecap.recap.Recap.Stats;
 import com.maplerecap.recap.Recap.UnionRecap;
 import org.springframework.stereotype.Component;
@@ -42,6 +44,7 @@ public class RecapAggregator {
                 generatedAt,
                 main,
                 unionRecap(data.unionStart(), data.unionEnd()),
+                rankingRecap(data.rankingStart(), data.rankingEnd()),
                 champions
         );
     }
@@ -138,6 +141,18 @@ public class RecapAggregator {
                 end.grade(),
                 start == null ? null : start.artifactLevel(),
                 end.artifactLevel()
+        );
+    }
+
+    private static RankingRecap rankingRecap(RankingSnapshot start, RankingSnapshot end) {
+        if (start == null && end == null) {
+            return null;
+        }
+        return new RankingRecap(
+                start == null ? null : start.overallRank(),
+                end == null ? null : end.overallRank(),
+                start == null ? null : start.unionRank(),
+                end == null ? null : end.unionRank()
         );
     }
 

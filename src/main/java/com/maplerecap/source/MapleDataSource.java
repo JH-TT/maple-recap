@@ -2,6 +2,7 @@ package com.maplerecap.source;
 
 import com.maplerecap.domain.ChampionInfo;
 import com.maplerecap.domain.CharacterSnapshot;
+import com.maplerecap.domain.RankingSnapshot;
 import com.maplerecap.domain.UnionSnapshot;
 
 import java.time.LocalDate;
@@ -22,4 +23,7 @@ public interface MapleDataSource {
     Optional<UnionSnapshot> union(String ocid, LocalDate date);
 
     List<ChampionInfo> unionChampions(String ocid, LocalDate date);
+
+    /** 종합 랭킹(전체 월드)과 유니온 랭킹(같은 월드)의 순위. */
+    RankingSnapshot ranking(String ocid, String characterName, String worldName, LocalDate date);
 }

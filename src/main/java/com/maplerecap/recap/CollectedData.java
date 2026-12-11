@@ -1,6 +1,7 @@
 package com.maplerecap.recap;
 
 import com.maplerecap.domain.ChampionInfo;
+import com.maplerecap.domain.RankingSnapshot;
 import com.maplerecap.domain.UnionSnapshot;
 
 import java.util.List;
@@ -12,6 +13,8 @@ public record CollectedData(
         List<ChampionInfo> champions,
         List<CharacterTimeline> championTimelines,
         UnionSnapshot unionStart,
-        UnionSnapshot unionEnd
+        UnionSnapshot unionEnd,
+        RankingSnapshot rankingStart,
+        RankingSnapshot rankingEnd
 ) {
 }

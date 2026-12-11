@@ -3,6 +3,7 @@ package com.maplerecap.recap;
 import com.maplerecap.config.RecapProperties;
 import com.maplerecap.domain.ChampionInfo;
 import com.maplerecap.domain.CharacterSnapshot;
+import com.maplerecap.domain.RankingSnapshot;
 import com.maplerecap.domain.UnionSnapshot;
 import com.maplerecap.source.CharacterNotFoundException;
 import com.maplerecap.source.MapleDataSource;
@@ -43,6 +44,14 @@ public class RecapCollector {
         LocalDate last = dates.getLast();
         UnionSnapshot unionStart = source.union(ocid, first).orElse(null);
         UnionSnapshot unionEnd = source.union(ocid, last).orElse(null);
+        RankingSnapshot rankingStart = null;
+        RankingSnapshot rankingEnd = null;
+        if (!main.isEmpty()) {
+            CharacterSnapshot firstSnapshot = main.snapshots().getFirst();
+            CharacterSnapshot lastSnapshot = main.snapshots().getLast();
+            rankingStart = source.ranking(ocid, firstSnapshot.name(), firstSnapshot.world(), firstSnapshot.date());
+            rankingEnd = source.ranking(ocid, lastSnapshot.name(), lastSnapshot.world(), lastSnapshot.date());
+        }
 
         List<ChampionInfo> champions = source.unionChampions(ocid, last).stream()
                 .filter(c -> !c.name().equals(nickname))
@@ -59,7 +68,7 @@ public class RecapCollector {
                 log.info("champion not found: {}", champion.name());
             }
         }
-        return new CollectedData(year, main, champions, championTimelines, unionStart, unionEnd);
+        return new CollectedData(year, main, champions, championTimelines, unionStart, unionEnd, rankingStart, rankingEnd);
     }
 
     private CharacterTimeline timeline(String nickname, String ocid, List<LocalDate> dates) {

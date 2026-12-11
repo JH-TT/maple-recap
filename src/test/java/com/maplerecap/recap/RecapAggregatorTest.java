@@ -2,6 +2,7 @@ package com.maplerecap.recap;
 
 import com.maplerecap.domain.ChampionInfo;
 import com.maplerecap.domain.CharacterSnapshot;
+import com.maplerecap.domain.RankingSnapshot;
 import com.maplerecap.domain.UnionSnapshot;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +28,9 @@ class RecapAggregatorTest {
         CollectedData data = new CollectedData(2026, new CharacterTimeline("테스트캐릭", snapshots),
                 List.of(), List.of(),
                 new UnionSnapshot(LocalDate.of(2025, 12, 31), 8000, "그랜드 마스터 유니온 1", 40),
-                new UnionSnapshot(LocalDate.of(2026, 3, 31), 8500, "그랜드 마스터 유니온 3", 45));
+                new UnionSnapshot(LocalDate.of(2026, 3, 31), 8500, "그랜드 마스터 유니온 3", 45),
+                new RankingSnapshot(LocalDate.of(2025, 12, 31), 5000, 300),
+                new RankingSnapshot(LocalDate.of(2026, 3, 31), 3200, null));
 
         Recap recap = aggregator.aggregate("테스트캐릭", data, Instant.EPOCH);
         Recap.CharacterRecap main = recap.main();
@@ -46,6 +49,7 @@ class RecapAggregatorTest {
         assertThat(main.monthly()).extracting(Recap.MonthPoint::month).containsExactly(1, 2, 3);
         assertThat(recap.union().startLevel()).isEqualTo(8000);
         assertThat(recap.union().endLevel()).isEqualTo(8500);
+        assertThat(recap.ranking()).isEqualTo(new Recap.RankingRecap(5000, 3200, 300, null));
     }
 
     @Test
@@ -58,12 +62,13 @@ class RecapAggregatorTest {
         CollectedData data = new CollectedData(2026, new CharacterTimeline("테스트캐릭", List.of(main)),
                 List.of(new ChampionInfo("부캐", 1, "SS", "비숍")),
                 List.of(new CharacterTimeline("부캐", sub), new CharacterTimeline("사라진부캐", List.of())),
-                null, null);
+                null, null, null, null);
 
         Recap recap = aggregator.aggregate("테스트캐릭", data, Instant.EPOCH);
 
         assertThat(recap.main().bestMonth()).isNull();
         assertThat(recap.union()).isNull();
+        assertThat(recap.ranking()).isNull();
         assertThat(recap.champions()).hasSize(1);
         Recap.CharacterRecap champion = recap.champions().getFirst();
         assertThat(champion.championGrade()).isEqualTo("SS");

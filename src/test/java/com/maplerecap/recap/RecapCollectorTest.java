@@ -3,6 +3,7 @@ package com.maplerecap.recap;
 import com.maplerecap.config.RecapProperties;
 import com.maplerecap.domain.ChampionInfo;
 import com.maplerecap.domain.CharacterSnapshot;
+import com.maplerecap.domain.RankingSnapshot;
 import com.maplerecap.domain.UnionSnapshot;
 import com.maplerecap.source.CharacterNotFoundException;
 import com.maplerecap.source.MapleDataSource;
@@ -49,6 +50,11 @@ class RecapCollectorTest {
             }
 
             @Override
+            public RankingSnapshot ranking(String ocid, String characterName, String worldName, LocalDate date) {
+                return new RankingSnapshot(date, ocid.equals("o-main") ? 100 : null, null);
+            }
+
+            @Override
             public List<ChampionInfo> unionChampions(String ocid, LocalDate date) {
                 return List.of(
                         new ChampionInfo("본캐", 1, "SSS", "나이트로드"),
@@ -66,5 +72,7 @@ class RecapCollectorTest {
         assertThat(data.championTimelines().getFirst().snapshots()).hasSize(1);
         assertThat(data.unionStart().date()).isEqualTo(D0);
         assertThat(data.unionEnd().date()).isEqualTo(D1);
+        assertThat(data.rankingStart().date()).isEqualTo(D0);
+        assertThat(data.rankingEnd().overallRank()).isEqualTo(100);
     }
 }

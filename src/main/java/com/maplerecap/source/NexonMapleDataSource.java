@@ -3,6 +3,7 @@ package com.maplerecap.source;
 import com.maplerecap.config.NexonApiProperties;
 import com.maplerecap.domain.ChampionInfo;
 import com.maplerecap.domain.CharacterSnapshot;
+import com.maplerecap.domain.RankingSnapshot;
 import com.maplerecap.domain.UnionSnapshot;
 import dev.spiralmoon.maplestory.api.common.MapleStoryApiErrorCode;
 import dev.spiralmoon.maplestory.api.common.MapleStoryApiException;
@@ -18,6 +19,8 @@ import dev.spiralmoon.maplestory.api.kms.dto.character.CharacterItemEquipmentInf
 import dev.spiralmoon.maplestory.api.kms.dto.character.CharacterStatDTO;
 import dev.spiralmoon.maplestory.api.kms.dto.character.CharacterSymbolEquipmentDTO;
 import dev.spiralmoon.maplestory.api.kms.dto.character.CharacterSymbolEquipmentInfoDTO;
+import dev.spiralmoon.maplestory.api.kms.dto.ranking.OverallRankingResponseDTO;
+import dev.spiralmoon.maplestory.api.kms.dto.ranking.UnionRankingResponseDTO;
 import dev.spiralmoon.maplestory.api.kms.dto.union.UnionChampionDTO;
 import dev.spiralmoon.maplestory.api.kms.dto.union.UnionDTO;
 import org.slf4j.Logger;
@@ -129,6 +132,25 @@ public class NexonMapleDataSource implements MapleDataSource {
                 .filter(c -> c.getChampionName() != null)
                 .map(c -> new ChampionInfo(c.getChampionName(), c.getChampionSlot(), c.getChampionGrade(), c.getChampionClass()))
                 .toList();
+    }
+
+    @Override
+    public RankingSnapshot ranking(String ocid, String characterName, String worldName, LocalDate date) {
+        LocalDateTime at = date.atStartOfDay();
+        OverallRankingResponseDTO overall = callOrNull(() -> api.getOverallRanking(null, null, null, ocid, null, at));
+        UnionRankingResponseDTO union = worldName == null
+                ? null
+                : callOrNull(() -> api.getUnionRanking(worldName, ocid, null, at));
+        // ocid를 넣으면 그 캐릭터가 있는 페이지가 오므로 이름으로 한 번 더 고른다
+        Integer overallRank = overall == null || overall.getRanking() == null ? null
+                : overall.getRanking().stream()
+                        .filter(r -> characterName.equals(r.getCharacterName()))
+                        .map(r -> r.getRanking()).findFirst().orElse(null);
+        Integer unionRank = union == null || union.getRanking() == null ? null
+                : union.getRanking().stream()
+                        .filter(r -> characterName.equals(r.getCharacterName()))
+                        .map(r -> r.getRanking()).findFirst().orElse(null);
+        return new RankingSnapshot(date, overallRank, unionRank);
     }
 
     // --- 호출 도우미 ---

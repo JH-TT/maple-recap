@@ -36,6 +36,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
 /**
@@ -49,6 +50,7 @@ public class NexonMapleDataSource implements MapleDataSource {
 
     private final MapleStoryApi api;
     private final SimpleRateLimiter rateLimiter;
+    private final AtomicLong callCount = new AtomicLong();
 
     public NexonMapleDataSource(MapleStoryApi api, NexonApiProperties properties) {
         this.api = api;
@@ -162,8 +164,14 @@ public class NexonMapleDataSource implements MapleDataSource {
 
     // --- 호출 도우미 ---
 
+    /** 앱이 뜬 뒤 넥슨에 보낸 요청 수. 하루 호출 한도를 가늠할 때 쓴다. */
+    public long callCount() {
+        return callCount.get();
+    }
+
     private <T> T call(Supplier<CompletableFuture<T>> request) {
         rateLimiter.acquire();
+        log.debug("nexon call #{}", callCount.incrementAndGet());
         try {
             return request.get().join();
         } catch (CompletionException e) {

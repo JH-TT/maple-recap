@@ -21,15 +21,18 @@ public class RecapService {
 
     private final RecapCollector collector;
     private final RecapAggregator aggregator;
+    private final LookFingerprinter lookFingerprinter;
     private final RecapCacheRepository cacheRepository;
     private final RecapProperties properties;
     private final JsonMapper jsonMapper;
     private final Clock clock;
 
-    public RecapService(RecapCollector collector, RecapAggregator aggregator, RecapCacheRepository cacheRepository,
+    public RecapService(RecapCollector collector, RecapAggregator aggregator, LookFingerprinter lookFingerprinter,
+                        RecapCacheRepository cacheRepository,
                         RecapProperties properties, JsonMapper jsonMapper, Clock clock) {
         this.collector = collector;
         this.aggregator = aggregator;
+        this.lookFingerprinter = lookFingerprinter;
         this.cacheRepository = cacheRepository;
         this.properties = properties;
         this.jsonMapper = jsonMapper;
@@ -51,6 +54,7 @@ public class RecapService {
 
         List<LocalDate> dates = RecapDates.snapshotDates(year, RecapDates.latestAvailable(now));
         Recap recap = aggregator.aggregate(name, collector.collect(name, year, dates), nowInstant);
+        recap = lookFingerprinter.addLookIds(recap);
 
         String payload = jsonMapper.writeValueAsString(recap);
         cached.ifPresentOrElse(

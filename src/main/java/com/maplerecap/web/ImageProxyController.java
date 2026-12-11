@@ -74,7 +74,7 @@ public class ImageProxyController {
                 .body(image.bytes());
     }
 
-    static URI allowedUri(String url) {
+    public static URI allowedUri(String url) {
         try {
             URI uri = new URI(url);
             boolean ok = "https".equals(uri.getScheme())

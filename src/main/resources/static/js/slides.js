@@ -130,6 +130,45 @@ export function buildSlides(recap, history) {
     <p class="sub in-up" style="position:absolute;left:8cqw;right:8cqw;top:${GROUND + 4}cqh;--d:2.4s;z-index:5;text-align:center">스타포스 합계 ${fmt(m.start.starforceTotal)} → ${fmt(m.end.starforceTotal)} (${m.starforceGain >= 0 ? '+' : ''}${fmt(m.starforceGain)}성)</p>`,
     { top: '#c9a2ff', bottom: '#f6e9ff' }), 7500);
 
+  // 5-1. 코디 변천사: 모습이 바뀔 때마다 한 명씩, 옷장처럼 줄 세운다
+  // 이미지 주소는 겉모습이 같아도 달마다 바뀌므로 서버가 이미지 내용으로 만든 lookId로 비교한다.
+  const looks = [];
+  for (const p of monthly) {
+    if (!p.imageUrl || !p.lookId) continue;
+    const last = looks[looks.length - 1];
+    if (last && last.id === p.lookId) last.to = p.month;
+    else looks.push({ id: p.lookId, url: p.imageUrl, from: p.month, to: p.month });
+  }
+  if (looks.length === 1) {
+    const l = looks[0];
+    add(scene(`
+      ${copy('코디 변천사', '1년 내내 같은 모습', count(0, { suffix: '번', cls: 'gold' }), `${l.from}월부터 ${l.to}월까지 한 번 정한 코디를 그대로 지켰어요.`)}
+      ${sparks(50, 66, 6, 16)}
+      ${charHtml(l.url, { x: 50, y: GROUND, size: 62, cls: 'spin-in', delay: 0.4, emotion: 'E02' })}
+      ${tag(`${l.from}~${l.to}월`, 50, GROUND + 3, { gold: true, delay: 1 })}`,
+      { top: '#ff9ec7', bottom: '#ffe9f2' }));
+  } else if (looks.length > 1) {
+    const pick = looks.length <= 8 ? looks
+      : Array.from({ length: 8 }, (_, i) => looks[Math.round((i * (looks.length - 1)) / 7)]);
+    const perRow = Math.min(4, Math.ceil(pick.length / 2));
+    const rows = [56, GROUND];
+    const html = pick.map((l, i) => {
+      const row = i < perRow ? 0 : 1;
+      const inRow = row === 0 ? perRow : pick.length - perRow;
+      const col = row === 0 ? i : i - perRow;
+      const x = 50 + (col - (inRow - 1) / 2) * 22;
+      const y = rows[row];
+      const d = 0.5 + i * 0.35;
+      const label = l.from === l.to ? `${l.from}월` : `${l.from}~${l.to}월`;
+      return `${row === 0 ? ledge(x, y, 18, d - 0.2) : ''}
+        ${charHtml(l.url, { x, y, size: 30, seed: i, cls: 'spin-in', delay: d, emotion: i === pick.length - 1 ? 'E02' : '' })}
+        ${tag(label, x, y + 3, { gold: i === pick.length - 1, delay: d + 0.3 })}`;
+    }).join('');
+    add(scene(`
+      ${copy('코디 변천사', '올해 바꾼 모습', count(looks.length - 1, { suffix: '번', cls: 'gold' }), '달마다 마지막 날의 모습이에요. 겉모습이 달라진 때만 골랐어요.')}
+      ${html}`, { top: '#ff9ec7', bottom: '#ffe9f2' }), 7000 + pick.length * 300);
+  }
+
   // 6. 심볼과 HEXA
   const symbols = (m.symbols ?? []).slice(0, 8);
   const symHtml = symbols.map((s, i) => {

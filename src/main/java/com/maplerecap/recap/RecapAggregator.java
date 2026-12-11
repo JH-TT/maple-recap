@@ -61,7 +61,7 @@ public class RecapAggregator {
 
         List<MonthPoint> monthly = snapshots.stream()
                 .filter(s -> s.date().getYear() == year)
-                .map(s -> new MonthPoint(s.date().getMonthValue(), s.date(), s.level(), s.expRate(), s.combatPower(), s.imageUrl()))
+                .map(s -> new MonthPoint(s.date().getMonthValue(), s.date(), s.level(), s.expRate(), s.combatPower(), s.imageUrl(), null))
                 .toList();
 
         List<EquipItem> newItems = newItems(first.equipment(), last.equipment());

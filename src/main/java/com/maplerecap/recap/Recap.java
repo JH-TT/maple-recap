@@ -1,5 +1,8 @@
 package com.maplerecap.recap;
 
+import com.maplerecap.domain.EquipItem;
+import com.maplerecap.domain.SymbolInfo;
+
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -40,7 +43,10 @@ public record Recap(
             int authenticSymbolGain,
             int hexaCoreGain,
             int dojangBestFloor,
-            Integer dojangBestFloorMonth
+            Integer dojangBestFloorMonth,
+            List<EquipItem> newItems,
+            List<EquipItem> equipment,
+            List<SymbolInfo> symbols
     ) {
     }
 
@@ -57,8 +63,8 @@ public record Recap(
     ) {
     }
 
-    /** 장면 2: 성장 곡선의 점 하나 (월말 기준) */
-    public record MonthPoint(int month, LocalDate date, int level, double expRate, long combatPower) {
+    /** 장면 2: 성장 곡선의 점 하나 (월말 기준). imageUrl은 그 달 말의 캐릭터 모습. */
+    public record MonthPoint(int month, LocalDate date, int level, double expRate, long combatPower, String imageUrl) {
     }
 
     /** 장면 3: 레벨 진행도가 가장 많이 오른 달 */

@@ -19,7 +19,6 @@ export function buildChapters(recap, history) {
     kind: 'intro',
     html: `
       <p class="eyebrow">${recap.year} 메이플 리캡</p>
-      ${m.imageUrl ? `<img class="avatar" src="${esc(m.imageUrl)}" alt="${esc(m.name)} 캐릭터 이미지">` : ''}
       <h2>${esc(m.world)} · ${esc(m.job)}</h2>
       <div class="big">${esc(m.name)}</div>
       <p>Lv.${m.start.level}에서 시작해 Lv.${m.end.level}까지, 올해의 여정을 돌아볼게요.</p>`,
@@ -190,5 +189,6 @@ export function buildChapters(recap, history) {
       <p style="margin-top:12px">${recap.dataFrom} ~ ${recap.dataTo} 넥슨 Open API 기준</p>`,
   });
 
-  return list;
+  // 3D 연출이 캐릭터, 장비 이미지를 쓸 수 있도록 원본 데이터를 함께 넘긴다
+  return list.map((ch) => ({ ...ch, recap, history }));
 }

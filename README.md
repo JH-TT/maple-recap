@@ -30,6 +30,8 @@ curl -X POST "http://localhost:8080/api/history?year=2026" -H "X-Nexon-Api-Key: 
 - `http://localhost:8080/?demo=1` 은 가짜 데이터로 화면만 확인합니다. API 키가 없어도 됩니다.
 - `?nickname=닉네임&year=2026` 링크로 바로 조회할 수 있어 공유하기 좋습니다.
 
+캐릭터, 장비, 심볼은 넥슨 API가 주는 2D 이미지를 종이 인형처럼 3D 무대에 세워 보여줍니다. 캐릭터는 장면에 맞춰 동작(점프 등)과 표정을 바꿔 불러오고, 성장 곡선에는 달마다 그 달의 코디로 등장합니다. 브라우저가 WebGL 텍스처로 쓸 수 있도록 `GET /api/images?url=` 가 넥슨 정적 이미지(`https://open.api.nexon.com/static/maplestory/...`)만 대신 받아 옵니다.
+
 Three.js 0.187.0을 `static/vendor/three`에 함께 넣어 두어 빌드 도구 없이 동작합니다.
 
 ## 구조

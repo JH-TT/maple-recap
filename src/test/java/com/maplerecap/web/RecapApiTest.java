@@ -40,7 +40,7 @@ class RecapApiTest {
             LocalDate date = inv.getArgument(1);
             int level = date.getYear() == 2024 ? 270 : 270 + date.getMonthValue();
             return Optional.of(new CharacterSnapshot(date, "캐시캐릭", "스카니아", "나이트로드", null,
-                    level, 0, 1_000L * level, 0, List.of(), 0, 0, 0, 0));
+                    level, 0, 1_000L * level, List.of(), List.of(), 0, 0));
         });
         when(source.union(anyString(), any())).thenReturn(Optional.empty());
         when(source.unionChampions(anyString(), any())).thenReturn(List.of());

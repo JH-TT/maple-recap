@@ -26,6 +26,13 @@ export const sampleRecap = {
     hexaCoreGain: 58,
     dojangBestFloor: 69,
     dojangBestFloorMonth: 9,
+    // 데모에는 실제 이미지가 없어서 icon이 null이다. 화면은 캔버스로 그린 대체 그림을 쓴다.
+    newItems: ['제네시스 표창', '에테르넬 시프반다나', '몽환의 벨트', '거대한 공포', '루즈 컨트롤 머신 마크', '마력이 깃든 안대', '고통의 근원']
+      .map((name, i) => ({ slot: `slot${i}`, name, icon: null, starforce: 22 - i, potentialGrade: '레전드리' })),
+    equipment: ['제네시스 표창', '에테르넬 시프반다나', '몽환의 벨트', '거대한 공포', '블랙 하트', '아케인셰이드 가더']
+      .map((name, i) => ({ slot: `slot${i}`, name, icon: null, starforce: 22, potentialGrade: '레전드리' })),
+    symbols: ['아케인심볼 : 소멸의 여로', '아케인심볼 : 츄츄 아일랜드', '어센틱심볼 : 세르니움', '어센틱심볼 : 아르크스', '그랜드 어센틱심볼 : 탈라하트']
+      .map((name, i) => ({ name, icon: null, level: 20 - i })),
   },
   union: { startLevel: 8120, endLevel: 8740, startGrade: '그랜드 마스터 유니온 2', endGrade: '그랜드 마스터 유니온 4', startArtifactLevel: 40, endArtifactLevel: 49 },
   ranking: { startOverallRank: 15230, endOverallRank: 6120, startUnionRank: 2100, endUnionRank: 980 },

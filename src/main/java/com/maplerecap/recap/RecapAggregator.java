@@ -2,6 +2,7 @@ package com.maplerecap.recap;
 
 import com.maplerecap.domain.ChampionInfo;
 import com.maplerecap.domain.CharacterSnapshot;
+import com.maplerecap.domain.EquipItem;
 import com.maplerecap.domain.RankingSnapshot;
 import com.maplerecap.domain.UnionSnapshot;
 import com.maplerecap.recap.Recap.BestMonth;
@@ -13,14 +14,18 @@ import com.maplerecap.recap.Recap.UnionRecap;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** 수집한 스냅샷으로 리캡 지표를 계산한다. API를 부르지 않는 순수 계산이라 단위 테스트가 쉽다. */
 @Component
 public class RecapAggregator {
+
+    /** 장비 장면에 띄울 새 장비 아이콘 최대 수 */
+    static final int MAX_NEW_ITEMS = 12;
 
     public Recap aggregate(String nickname, CollectedData data, Instant generatedAt) {
         if (data.main().isEmpty()) {
@@ -56,9 +61,10 @@ public class RecapAggregator {
 
         List<MonthPoint> monthly = snapshots.stream()
                 .filter(s -> s.date().getYear() == year)
-                .map(s -> new MonthPoint(s.date().getMonthValue(), s.date(), s.level(), s.expRate(), s.combatPower()))
+                .map(s -> new MonthPoint(s.date().getMonthValue(), s.date(), s.level(), s.expRate(), s.combatPower(), s.imageUrl()))
                 .toList();
 
+        List<EquipItem> newItems = newItems(first.equipment(), last.equipment());
         return new CharacterRecap(
                 last.name(),
                 last.world(),
@@ -74,13 +80,19 @@ public class RecapAggregator {
                 first.combatPower() > 0
                         ? round1((last.combatPower() - first.combatPower()) * 100.0 / first.combatPower())
                         : null,
-                equipmentChanged(first.equipmentNames(), last.equipmentNames()),
+                newItems.size(),
                 last.starforceTotal() - first.starforceTotal(),
                 last.arcaneSymbolLevelTotal() - first.arcaneSymbolLevelTotal(),
                 last.authenticSymbolLevelTotal() - first.authenticSymbolLevelTotal(),
                 last.hexaCoreLevelTotal() - first.hexaCoreLevelTotal(),
                 last.dojangBestFloor(),
-                dojangBestFloorMonth(snapshots, last.dojangBestFloor(), year)
+                dojangBestFloorMonth(snapshots, last.dojangBestFloor(), year),
+                newItems.stream()
+                        .sorted(Comparator.comparingInt(EquipItem::starforce).reversed())
+                        .limit(MAX_NEW_ITEMS)
+                        .toList(),
+                last.equipment(),
+                last.symbols()
         );
     }
 
@@ -101,20 +113,20 @@ public class RecapAggregator {
         return best;
     }
 
-    /** 연초에 없던 장비 이름이 연말에 몇 개 생겼는지. 같은 이름 장비가 여러 개일 수 있어 개수로 센다. */
-    static int equipmentChanged(List<String> before, List<String> after) {
+    /** 연초에 없던 장비 이름이 연말에 생긴 장비들. 같은 이름 장비가 여러 개일 수 있어 개수로 비교한다. */
+    static List<EquipItem> newItems(List<EquipItem> before, List<EquipItem> after) {
         Map<String, Long> remaining = before.stream()
-                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-        int changed = 0;
-        for (String name : after) {
-            Long count = remaining.get(name);
+                .collect(Collectors.groupingBy(EquipItem::name, Collectors.counting()));
+        List<EquipItem> added = new ArrayList<>();
+        for (EquipItem item : after) {
+            Long count = remaining.get(item.name());
             if (count == null || count == 0) {
-                changed++;
+                added.add(item);
             } else {
-                remaining.put(name, count - 1);
+                remaining.put(item.name(), count - 1);
             }
         }
-        return changed;
+        return added;
     }
 
     /** 최고 층수를 처음 기록한 스냅샷의 달. 연초부터 이미 그 층이었으면 null. */

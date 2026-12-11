@@ -129,11 +129,24 @@ function observe() {
 window.addEventListener('scroll', () => {
   if (state.story || $('recap').hidden) return;
   const max = state.chapters.length - 1;
-  stage.setFocus(Math.min(Math.max(window.scrollY / window.innerHeight, 0), max));
+  const focus = Math.min(Math.max(window.scrollY / window.innerHeight, 0), max);
+  stage.setFocus(focus);
+  updateOffset(Math.round(focus));
 }, { passive: true });
+
+// 넓은 화면에서는 카드 반대쪽으로 무대를 밀어 캐릭터가 카드에 가리지 않게 한다.
+// 스토리 모드 카드는 항상 왼쪽, 스크롤 모드 카드는 장면마다 왼쪽과 오른쪽을 오간다.
+function updateOffset(index) {
+  const wide = window.innerWidth > 900;
+  if (!wide) return stage.setOffset(0);
+  const cardLeft = state.story || index % 2 === 0;
+  stage.setOffset(cardLeft ? -6 : 6);
+}
+window.addEventListener('resize', () => updateOffset(state.index));
 
 function activate(i) {
   state.index = i;
+  updateOffset(i);
   document.querySelectorAll('.chapter').forEach((el, j) => el.classList.toggle('active', j === i));
   document.querySelectorAll('#dots i').forEach((el, j) => el.classList.toggle('on', j === i));
 }

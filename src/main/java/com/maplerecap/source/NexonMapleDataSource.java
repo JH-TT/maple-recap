@@ -3,6 +3,8 @@ package com.maplerecap.source;
 import com.maplerecap.config.NexonApiProperties;
 import com.maplerecap.domain.ChampionInfo;
 import com.maplerecap.domain.CharacterSnapshot;
+import com.maplerecap.domain.EquipItem;
+import com.maplerecap.domain.SymbolInfo;
 import com.maplerecap.domain.RankingSnapshot;
 import com.maplerecap.domain.UnionSnapshot;
 import dev.spiralmoon.maplestory.api.common.MapleStoryApiErrorCode;
@@ -99,10 +101,15 @@ public class NexonMapleDataSource implements MapleDataSource {
                 (int) basic.getCharacterLevel(),
                 parseDouble(basic.getCharacterExpRate()),
                 combatPower(stat),
-                items.stream().mapToInt(i -> parseInt(i.getStarforce())).sum(),
-                items.stream().map(CharacterItemEquipmentInfoDTO::getItemName).filter(Objects::nonNull).toList(),
-                symbolLevelSum(symbols, "아케인"),
-                symbolLevelSum(symbols, "어센틱"),
+                items.stream()
+                        .filter(i -> i.getItemName() != null)
+                        .map(i -> new EquipItem(i.getItemEquipmentSlot(), i.getItemName(), i.getItemIcon(),
+                                parseInt(i.getStarforce()), i.getPotentialOptionGrade()))
+                        .toList(),
+                symbols.stream()
+                        .filter(sym -> sym.getSymbolName() != null)
+                        .map(sym -> new SymbolInfo(sym.getSymbolName(), sym.getSymbolIcon(), (int) sym.getSymbolLevel()))
+                        .toList(),
                 hexaLevelSum(hexa),
                 dojang == null ? 0 : dojang.getDojangBestFloor()
         ));
@@ -191,13 +198,6 @@ public class NexonMapleDataSource implements MapleDataSource {
                 .findFirst()
                 .map(NexonMapleDataSource::parseLong)
                 .orElse(0L);
-    }
-
-    private static int symbolLevelSum(List<CharacterSymbolEquipmentInfoDTO> symbols, String keyword) {
-        return symbols.stream()
-                .filter(s -> s.getSymbolName() != null && s.getSymbolName().contains(keyword))
-                .mapToInt(s -> (int) s.getSymbolLevel())
-                .sum();
     }
 
     private static int hexaLevelSum(CharacterHexaMatrixDTO hexa) {

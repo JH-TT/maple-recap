@@ -2,6 +2,7 @@ package com.maplerecap.recap;
 
 import com.maplerecap.domain.ChampionInfo;
 import com.maplerecap.domain.CharacterSnapshot;
+import com.maplerecap.domain.EquipItem;
 import com.maplerecap.domain.RankingSnapshot;
 import com.maplerecap.domain.UnionSnapshot;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,11 @@ class RecapAggregatorTest {
         assertThat(main.combatPowerGainRate()).isEqualTo(50.0);
         assertThat(main.starforceGain()).isEqualTo(30);
         assertThat(main.equipmentChanged()).isEqualTo(2);
+        assertThat(main.newItems()).extracting(EquipItem::name).containsExactly("D", "C");
+        assertThat(main.newItems().getFirst().icon()).isEqualTo("https://icon/D");
+        assertThat(main.equipment()).hasSize(3);
+        assertThat(main.symbols()).hasSize(2);
+        assertThat(main.monthly().getFirst().imageUrl()).isEqualTo("https://img/2026-01-31");
         assertThat(main.dojangBestFloor()).isEqualTo(65);
         assertThat(main.dojangBestFloorMonth()).isEqualTo(2);
         assertThat(main.monthly()).extracting(Recap.MonthPoint::month).containsExactly(1, 2, 3);
@@ -79,7 +85,8 @@ class RecapAggregatorTest {
 
     @Test
     void 같은_이름_장비는_개수로_비교한다() {
-        assertThat(RecapAggregator.equipmentChanged(List.of("반지", "반지"), List.of("반지", "반지", "반지"))).isEqualTo(1);
-        assertThat(RecapAggregator.equipmentChanged(List.of("반지"), List.of("반지"))).isZero();
+        EquipItem ring = new EquipItem("반지1", "반지", null, 0, null);
+        assertThat(RecapAggregator.newItems(List.of(ring, ring), List.of(ring, ring, ring))).hasSize(1);
+        assertThat(RecapAggregator.newItems(List.of(ring), List.of(ring))).isEmpty();
     }
 }

@@ -20,3 +20,7 @@ recap:
   past-year-ttl: 30d
   current-year-ttl: 12h
   max-champions: 6
+  # 지난 날짜의 넥슨 원본 데이터는 바뀌지 않으므로 오래 재사용한다 (넥슨 정책상 최대 30일)
+  source-ttl: 30d
+  # 어제 이후 날짜와 닉네임→ocid는 짧게
+  recent-source-ttl: 6h

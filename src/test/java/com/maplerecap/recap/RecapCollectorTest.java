@@ -62,7 +62,7 @@ class RecapCollectorTest {
                         new ChampionInfo("닉변한부캐", 3, "A", "히어로"));
             }
         };
-        RecapCollector collector = new RecapCollector(source, new RecapProperties(null, null, 6));
+        RecapCollector collector = new RecapCollector(source, new RecapProperties(null, null, 6, null, null));
 
         CollectedData data = collector.collect("본캐", 2026, List.of(D0, D1));
 

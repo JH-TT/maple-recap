@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>올해의 메이플 리캡</title>
+  <link rel="stylesheet" href="/css/recap.css">
+  <link rel="icon" href="data:,">
+  <script type="importmap">
+    { "imports": { "three": "/vendor/three/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <section id="start" class="start">
+    <h1>올해의 메이플 리캡</h1>
+    <p class="lead">닉네임을 넣으면 1월부터 12월까지 내 캐릭터의 한 해를 3D로 돌아봐요.</p>
+    <form id="search">
+      <input id="nickname" name="nickname" placeholder="캐릭터 닉네임" maxlength="12" required autocomplete="off">
+      <select id="year" name="year"></select>
+      <button type="submit">리캡 보기</button>
+    </form>
+    <details class="history-opt">
+      <summary>스타포스, 큐브 기록도 볼래요 (본인 API 키 필요)</summary>
+      <p>넥슨 Open API에서 발급한 본인 키를 넣으면 강화 기록 장면이 추가돼요. 키는 저장하지 않고 이번 조회에만 써요. 1~3분 걸려요.</p>
+      <input id="userKey" type="password" placeholder="본인 넥슨 API 키 (선택)" autocomplete="off">
+    </details>
+    <button id="demo" class="link">데모 데이터로 미리 보기</button>
+    <p id="status" class="status" role="status"></p>
+  </section>
+
+  <main id="recap" hidden>
+    <nav class="toolbar">
+      <button id="modeToggle">스토리 모드</button>
+      <button id="restart">다른 캐릭터</button>
+    </nav>
+    <div id="chapters"></div>
+    <div id="storyNav" class="story-nav" hidden>
+      <button id="prev" aria-label="이전">‹</button>
+      <div id="dots" class="dots"></div>
+      <button id="next" aria-label="다음">›</button>
+    </div>
+  </main>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

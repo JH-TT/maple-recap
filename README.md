@@ -21,6 +21,17 @@ curl -X POST "http://localhost:8080/api/history?year=2026" -H "X-Nexon-Api-Key: 
 - 개발 단계 키는 하루 1,000회 제한입니다. 리캡 한 번에 캐릭터당 약 80회(본캐 + 부캐 5개면 약 500회)를 씁니다.
 - 결과는 H2 파일 DB(`./data`)에 저장됩니다. 지난해 리캡은 30일, 올해 리캡은 12시간 동안 캐시를 씁니다.
 
+## 화면
+
+`./gradlew bootRun` 후 http://localhost:8080 을 열면 3D 리캡 화면이 나옵니다.
+
+- 스크롤 모드: 아래로 내리면 장면이 바뀌고 카메라가 따라 움직입니다.
+- 스토리 모드: 오른쪽 위 버튼으로 바꾸면 한 장면씩 넘깁니다 (화살표 키, 스와이프).
+- `http://localhost:8080/?demo=1` 은 가짜 데이터로 화면만 확인합니다. API 키가 없어도 됩니다.
+- `?nickname=닉네임&year=2026` 링크로 바로 조회할 수 있어 공유하기 좋습니다.
+
+Three.js 0.187.0을 `static/vendor/three`에 함께 넣어 두어 빌드 도구 없이 동작합니다.
+
 ## 구조
 
 | 패키지 | 역할 |
@@ -29,6 +40,7 @@ curl -X POST "http://localhost:8080/api/history?year=2026" -H "X-Nexon-Api-Key: 
 | `recap` | 스냅샷 날짜 선택(`RecapDates`), 수집(`RecapCollector`), 지표 계산(`RecapAggregator`), 캐시(`RecapService`) |
 | `history` | 본인 키로 1년 강화 기록을 하루씩 모아 합산 (`HistoryService`, `HistoryAggregator`) |
 | `web` | `GET /api/recaps/{nickname}?year=`, `POST /api/history?year=` 과 오류 응답 |
+| `static/js` | `main.js` 화면 흐름, `chapters.js` 장면 카드, `stage.js` Three.js 3D 연출, `sample.js` 데모 데이터 |
 
 ## 응답에 담기는 리캡 장면
 

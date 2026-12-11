@@ -133,9 +133,11 @@ export function buildSlides(recap, history) {
   // 6. 심볼과 HEXA
   const symbols = (m.symbols ?? []).slice(0, 8);
   const symHtml = symbols.map((s, i) => {
-    const a = (i / Math.max(symbols.length, 1)) * Math.PI * 2 - Math.PI / 2;
-    return icon({ ...s, starforce: 0 }, 50 + Math.cos(a) * 30, 58 + Math.sin(a) * 15, { delay: 0.5 + i * 0.12, cls: 'spin-in', star: false, size: 11 })
-      + `<span class="tag in-pop" style="left:${50 + Math.cos(a) * 30}cqw;top:${58 + Math.sin(a) * 15 + 4}cqh;--d:${0.9 + i * 0.12}s">Lv.${s.level}</span>`;
+    // 4칸씩 두 줄로 놓아 캐릭터와 겹치지 않게 한다
+    const x = 20 + (i % 4) * 20;
+    const y = 44 + Math.floor(i / 4) * 15;
+    return icon({ ...s, starforce: 0 }, x, y, { delay: 0.5 + i * 0.12, cls: 'spin-in', star: false, size: 11 })
+      + `<span class="tag in-pop" style="left:${x}cqw;top:${y + 4}cqh;--d:${0.9 + i * 0.12}s">Lv.${s.level}</span>`;
   }).join('');
   add(scene(`
     ${copy('심볼과 HEXA', '코어에 쏟은 시간', count(m.hexaCoreGain, { prefix: '+', cls: 'gold' }),

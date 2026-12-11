@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: maple-recap
+  datasource:
+    url: jdbc:h2:file:./data/maple-recap;MODE=MySQL
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+nexon:
+  # 키는 코드에 적지 말고 환경 변수로 넣는다: export NEXON_API_KEY=...
+  api-key: ${NEXON_API_KEY:}
+  # 개발 단계 키 5, 서비스 단계 키 500
+  calls-per-second: 5
+
+recap:
+  past-year-ttl: 30d
+  current-year-ttl: 12h
+  max-champions: 6
